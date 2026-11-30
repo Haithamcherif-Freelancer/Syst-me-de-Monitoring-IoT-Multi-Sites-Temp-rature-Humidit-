@@ -31,6 +31,12 @@ builder.Services
 
 // ---------- JWT Bearer ----------
 var jwt = config.GetSection("Jwt");
+// Secrets live in appsettings.Development.json (dev) or env vars / user-secrets (prod), e.g. Jwt__Key.
+if (string.IsNullOrWhiteSpace(jwt["Key"]) || jwt["Key"]!.Length < 32)
+    throw new InvalidOperationException("Jwt:Key is missing or shorter than 32 characters. Set it via the Jwt__Key environment variable or dotnet user-secrets.");
+if (string.IsNullOrWhiteSpace(config["Sensor:ApiKey"]))
+    throw new InvalidOperationException("Sensor:ApiKey is missing. Set it via the Sensor__ApiKey environment variable or dotnet user-secrets.");
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>

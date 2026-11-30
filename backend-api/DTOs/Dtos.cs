@@ -39,8 +39,12 @@ public record SensorFeedResultDto(SensorReadingDto Reading, string LocationName,
 
 public record MetricStatsDto(double? Min, double? Max, double? Avg);
 
+/// <summary>One chart point: averages of the readings inside a time bucket.</summary>
+public record HistoryPointDto(DateTime Time, double Temperature, double Humidity, int Count);
+
+/// <summary>History is downsampled: 24h = 15 min buckets, 7d = 1 h, 30d = 4 h.</summary>
 public record ReadingStatsDto(int LocationId, string LocationName, string Period, DateTime From, DateTime To, int Count,
-    MetricStatsDto Temperature, MetricStatsDto Humidity, SensorReadingDto? Latest, IEnumerable<SensorReadingDto> History);
+    int BucketMinutes, MetricStatsDto Temperature, MetricStatsDto Humidity, SensorReadingDto? Latest, IEnumerable<HistoryPointDto> History);
 
 // ---------- Alerts ----------
 public record AlertDto(int Id, int LocationId, string LocationName, int SensorReadingId, string Metric,

@@ -45,8 +45,11 @@ public class ReadingsController : ControllerBase
         SensorFeedDto dto,
         [FromHeader(Name = SensorKeyHeader)] string? sensorKey)
     {
-        var expected = _config["Sensor:ApiKey"];
-        if (!string.IsNullOrEmpty(expected) && sensorKey != expected)
+        var expected = _config["Sensor:ApiKey"] ?? string.Empty;
+        var valid = !string.IsNullOrEmpty(expected) && sensorKey is not null &&
+            System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                System.Text.Encoding.UTF8.GetBytes(sensorKey), System.Text.Encoding.UTF8.GetBytes(expected));
+        if (!valid)
             return Unauthorized(new { message = "Invalid sensor key." });
 
         var result = await _service.IngestAsync(dto);

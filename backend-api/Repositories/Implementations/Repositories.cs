@@ -40,6 +40,46 @@ public class SensorReadingRepository : Repository<SensorReading>, ISensorReading
                    .OrderBy(r => r.RecordedAt)
                    .ToListAsync();
 
+    public async Task<PeriodAggregate> GetAggregateAsync(int locationId, DateTime fromUtc, DateTime toUtc) =>
+        await DbSet.AsNoTracking()
+            .Where(r => r.LocationId == locationId && r.RecordedAt >= fromUtc && r.RecordedAt <= toUtc)
+            .GroupBy(r => r.LocationId)
+            .Select(g => new PeriodAggregate
+            {
+                Count = g.Count(),
+                MinTemp = g.Min(r => r.Temperature),
+                MaxTemp = g.Max(r => r.Temperature),
+                AvgTemp = g.Average(r => r.Temperature),
+                MinHum = g.Min(r => r.Humidity),
+                MaxHum = g.Max(r => r.Humidity),
+                AvgHum = g.Average(r => r.Humidity)
+            })
+            .FirstOrDefaultAsync() ?? new PeriodAggregate();
+
+    public async Task<IReadOnlyList<HistoryBucket>> GetHistoryBucketsAsync(int locationId, DateTime fromUtc, DateTime toUtc, int bucketMinutes)
+    {
+        var rows = await DbSet.AsNoTracking()
+            .Where(r => r.LocationId == locationId && r.RecordedAt >= fromUtc && r.RecordedAt <= toUtc)
+            .GroupBy(r => EF.Functions.DateDiffMinute(fromUtc, r.RecordedAt) / bucketMinutes)
+            .Select(g => new
+            {
+                Bucket = g.Key,
+                Temperature = g.Average(r => r.Temperature),
+                Humidity = g.Average(r => r.Humidity),
+                Count = g.Count()
+            })
+            .OrderBy(x => x.Bucket)
+            .ToListAsync();
+
+        return rows.Select(x => new HistoryBucket
+        {
+            Time = fromUtc.AddMinutes((double)x.Bucket * bucketMinutes),
+            Temperature = Math.Round(x.Temperature, 2),
+            Humidity = Math.Round(x.Humidity, 2),
+            Count = x.Count
+        }).ToList();
+    }
+
     public async Task<SensorReading?> GetLatestByLocationAsync(int locationId) =>
         await DbSet.Where(r => r.LocationId == locationId)
                    .OrderByDescending(r => r.RecordedAt)

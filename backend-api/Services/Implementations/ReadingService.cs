@@ -77,16 +77,29 @@ public class ReadingService : IReadingService
         var to = DateTime.UtcNow;
         var from = to - span;
 
-        var history = (await _readings.GetByLocationAndPeriodAsync(locationId, from, to)).ToList();
+        var bucketMinutes = BucketMinutes(span);
+
+        var agg = await _readings.GetAggregateAsync(locationId, from, to);
+        var buckets = await _readings.GetHistoryBucketsAsync(locationId, from, to, bucketMinutes);
         var latest = await _readings.GetLatestByLocationAsync(locationId);
 
         return new ReadingStatsDto(
-            location.Id, location.Name, period, from, to, history.Count,
-            Stats(history.Select(r => r.Temperature)),
-            Stats(history.Select(r => r.Humidity)),
+            location.Id, location.Name, period, from, to, agg.Count, bucketMinutes,
+            new MetricStatsDto(agg.MinTemp, agg.MaxTemp, Round(agg.AvgTemp)),
+            new MetricStatsDto(agg.MinHum, agg.MaxHum, Round(agg.AvgHum)),
             latest?.ToDto(),
-            history.Select(r => r.ToDto()));
+            buckets.Select(b => new HistoryPointDto(b.Time, b.Temperature, b.Humidity, b.Count)));
     }
+
+    /// <summary>Keeps every chart at ~96-180 points whatever the period.</summary>
+    public static int BucketMinutes(TimeSpan span) => span.TotalDays switch
+    {
+        <= 1 => 15,
+        <= 7 => 60,
+        _ => 240
+    };
+
+    private static double? Round(double? v) => v.HasValue ? Math.Round(v.Value, 2) : null;
 
     public static TimeSpan ParsePeriod(string period) => period?.ToLowerInvariant() switch
     {
@@ -95,14 +108,6 @@ public class ReadingService : IReadingService
         "30d" => TimeSpan.FromDays(30),
         _ => throw new ArgumentException("Period must be one of: 24h, 7d, 30d.")
     };
-
-    private static MetricStatsDto Stats(IEnumerable<double> values)
-    {
-        var list = values.ToList();
-        return list.Count == 0
-            ? new MetricStatsDto(null, null, null)
-            : new MetricStatsDto(list.Min(), list.Max(), Math.Round(list.Average(), 2));
-    }
 
     private static Alert NewAlert(SensorReading r, AlertMetric metric, double value, double threshold) => new()
     {

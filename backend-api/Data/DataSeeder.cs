@@ -24,14 +24,25 @@ public static class DataSeeder
 
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var email = config["AdminAccount:Email"] ?? "admin@iot.local";
-        var password = config["AdminAccount:Password"] ?? "Admin@123";
+        var password = config["AdminAccount:Password"];
+        var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DataSeeder");
 
         if (await userManager.FindByEmailAsync(email) is null)
         {
-            var admin = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };
-            var result = await userManager.CreateAsync(admin, password);
-            if (result.Succeeded)
-                await userManager.AddToRoleAsync(admin, AdminRole);
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                logger.LogWarning("AdminAccount:Password is not set; default admin {Email} was not created.", email);
+            }
+            else
+            {
+                var admin = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };
+                var result = await userManager.CreateAsync(admin, password);
+                if (result.Succeeded)
+                    await userManager.AddToRoleAsync(admin, AdminRole);
+                else
+                    logger.LogError("Default admin creation failed: {Errors}",
+                        string.Join("; ", result.Errors.Select(e => e.Description)));
+            }
         }
 
         // Demo site so sensors can be simulated from Swagger right away
