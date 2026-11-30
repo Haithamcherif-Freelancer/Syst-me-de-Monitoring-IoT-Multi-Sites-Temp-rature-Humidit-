@@ -1,10 +1,34 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { setAuthToken } from '../services/apiClient';
 import { loginRequest } from '../services/authService';
 import { initFcmAndRegister } from '../services/fcmService';
 
 const SESSION_STORAGE_KEY = 'iot_auth_session';
+
+const storage = {
+  getItem: async (key) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      return window.localStorage.getItem(key);
+    }
+    return SecureStore.getItemAsync(key);
+  },
+  setItem: async (key, value) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.localStorage.setItem(key, value);
+      return;
+    }
+    await SecureStore.setItemAsync(key, value);
+  },
+  deleteItem: async (key) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.localStorage.removeItem(key);
+      return;
+    }
+    await SecureStore.deleteItemAsync(key);
+  },
+};
 
 const AuthContext = createContext(null);
 
@@ -18,7 +42,7 @@ export const AuthProvider = ({ children }) => {
 
     const restoreSession = async () => {
       try {
-        const raw = await SecureStore.getItemAsync(SESSION_STORAGE_KEY);
+        const raw = await storage.getItem(SESSION_STORAGE_KEY);
         if (raw && mounted) {
           const parsed = JSON.parse(raw);
           if (parsed?.token) {
@@ -45,7 +69,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     const session = await loginRequest(email, password);
     setAuthToken(session.token);
-    await SecureStore.setItemAsync(SESSION_STORAGE_KEY, JSON.stringify(session));
+    await storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
     setUser(session);
 
     try {
@@ -68,7 +92,7 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
     setFcmStatus(null);
     try {
-      await SecureStore.deleteItemAsync(SESSION_STORAGE_KEY);
+      await storage.deleteItem(SESSION_STORAGE_KEY);
     } catch {
       // Ignorer erreur de suppression stockage
     }
