@@ -1,0 +1,24 @@
+{
+  "_comment": "Placez votre vrai fichier google-services.json (Firebase Console -> Project Settings -> Android App com.iotmonitoring.mobile) dans mobile-app/google-services.json avant de lancer npx expo prebuild / eas build.",
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "iot-monitoring-replace-me",
+    "storage_bucket": "iot-monitoring-replace-me.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+        "android_client_info": {
+          "package_name": "com.iotmonitoring.mobile"
+        }
+      },
+      "api_key": [
+        {
+          "current_key": "REPLACE_WITH_FIREBASE_API_KEY"
+        }
+      ]
+    }
+  ],
+  "configuration_version": "1"
+}
