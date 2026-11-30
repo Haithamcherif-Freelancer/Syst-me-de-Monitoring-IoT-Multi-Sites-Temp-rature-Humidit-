@@ -5,6 +5,7 @@ import { AuthProvider } from '../src/context/AuthContext';
 import AppNavigator from '../src/navigation/AppNavigator';
 import * as authService from '../src/services/authService';
 import * as fcmService from '../src/services/fcmService';
+import * as locationsService from '../src/services/locationsService';
 import { getAuthToken, setAuthToken } from '../src/services/apiClient';
 
 jest.mock('expo-secure-store', () => ({
@@ -66,6 +67,9 @@ describe('LoginScreen & AuthContext flow', () => {
     const fcmSpy = jest
       .spyOn(fcmService, 'initFcmAndRegister')
       .mockResolvedValue({ token: 'fcm-token-abc', registered: true });
+    const locationsSpy = jest
+      .spyOn(locationsService, 'getLocations')
+      .mockResolvedValue([]);
 
     await render(
       <AuthProvider>
@@ -82,7 +86,7 @@ describe('LoginScreen & AuthContext flow', () => {
     await fireEvent.press(screen.getByTestId('login-submit-button'));
 
     await waitFor(() => {
-      expect(screen.getByText('Dashboard Sites IoT')).toBeTruthy();
+      expect(screen.getByText('Période des stats :')).toBeTruthy();
     });
 
     expect(loginSpy).toHaveBeenCalledWith('ahmed@iot.com', 'Secret123!');
@@ -95,6 +99,7 @@ describe('LoginScreen & AuthContext flow', () => {
 
     loginSpy.mockRestore();
     fcmSpy.mockRestore();
+    locationsSpy.mockRestore();
   });
 
   test('displays clear error message on 401 invalid credentials', async () => {
