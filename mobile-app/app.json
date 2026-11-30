@@ -19,7 +19,9 @@
       }
     },
     "plugins": [
-      "expo-dev-client"
+      "expo-dev-client",
+      "expo-notifications",
+      "expo-secure-store"
     ],
     "web": {
       "favicon": "./assets/favicon.png"
