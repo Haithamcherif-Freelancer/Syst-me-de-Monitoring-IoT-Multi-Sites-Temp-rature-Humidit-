@@ -4,6 +4,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useAuth } from '../context/AuthContext';
+import { useAlerts } from '../context/AlertsContext';
 import LoginScreen from '../screens/LoginScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import SiteDetailScreen from '../screens/SiteDetailScreen';
@@ -12,8 +13,9 @@ import AlertsScreen from '../screens/AlertsScreen';
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
-function MainTabs({ unreadAlertsCount = 0 }) {
+function MainTabs() {
   const { logout } = useAuth();
+  const { unreadCount } = useAlerts();
 
   return (
     <Tab.Navigator
@@ -35,14 +37,14 @@ function MainTabs({ unreadAlertsCount = 0 }) {
         component={AlertsScreen}
         options={{
           title: 'Alertes',
-          tabBarBadge: unreadAlertsCount > 0 ? unreadAlertsCount : undefined,
+          tabBarBadge: unreadCount > 0 ? unreadCount : undefined,
         }}
       />
     </Tab.Navigator>
   );
 }
 
-export default function AppNavigator({ navigationRef, unreadAlertsCount = 0 }) {
+export default function AppNavigator({ navigationRef }) {
   const { isAuthenticated, isRestoring } = useAuth();
 
   if (isRestoring) {
@@ -64,9 +66,11 @@ export default function AppNavigator({ navigationRef, unreadAlertsCount = 0 }) {
           />
         ) : (
           <>
-            <Stack.Screen name="MainTabs" options={{ headerShown: false }}>
-              {() => <MainTabs unreadAlertsCount={unreadAlertsCount} />}
-            </Stack.Screen>
+            <Stack.Screen
+              name="MainTabs"
+              component={MainTabs}
+              options={{ headerShown: false }}
+            />
             <Stack.Screen
               name="SiteDetail"
               component={SiteDetailScreen}

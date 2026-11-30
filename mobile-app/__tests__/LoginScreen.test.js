@@ -2,10 +2,12 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { AuthProvider } from '../src/context/AuthContext';
+import { AlertsProvider } from '../src/context/AlertsContext';
 import AppNavigator from '../src/navigation/AppNavigator';
 import * as authService from '../src/services/authService';
 import * as fcmService from '../src/services/fcmService';
 import * as locationsService from '../src/services/locationsService';
+import * as alertsService from '../src/services/alertsService';
 import { getAuthToken, setAuthToken } from '../src/services/apiClient';
 
 jest.mock('expo-secure-store', () => ({
@@ -31,6 +33,7 @@ describe('LoginScreen & AuthContext flow', () => {
     setAuthToken(null);
     SecureStore.getItemAsync.mockResolvedValue(null);
     SecureStore.setItemAsync.mockResolvedValue(undefined);
+    jest.spyOn(alertsService, 'getAlerts').mockResolvedValue([]);
   });
 
   test('validates empty email and password without calling login API', async () => {
@@ -38,7 +41,9 @@ describe('LoginScreen & AuthContext flow', () => {
 
     await render(
       <AuthProvider>
-        <AppNavigator />
+        <AlertsProvider>
+          <AppNavigator />
+        </AlertsProvider>
       </AuthProvider>
     );
 
@@ -73,7 +78,9 @@ describe('LoginScreen & AuthContext flow', () => {
 
     await render(
       <AuthProvider>
-        <AppNavigator />
+        <AlertsProvider>
+          <AppNavigator />
+        </AlertsProvider>
       </AuthProvider>
     );
 
@@ -109,7 +116,9 @@ describe('LoginScreen & AuthContext flow', () => {
 
     await render(
       <AuthProvider>
-        <AppNavigator />
+        <AlertsProvider>
+          <AppNavigator />
+        </AlertsProvider>
       </AuthProvider>
     );
 
