@@ -1,39 +1,21 @@
+import React from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-import { getEnvConfig } from './src/config/env';
+import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider } from './src/context/AuthContext';
+import AppNavigator from './src/navigation/AppNavigator';
+
+const DEFAULT_METRICS = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+};
 
 export default function App() {
-  const { apiBaseUrl, useMockData } = getEnvConfig();
-
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>IoT Multi-Site Monitor</Text>
-      <Text style={styles.subtitle}>API: {apiBaseUrl}</Text>
-      <Text style={styles.subtitle}>
-        Mode: {useMockData ? 'Mock Data' : 'Live API'}
-      </Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics || DEFAULT_METRICS}>
+      <AuthProvider>
+        <AppNavigator />
+        <StatusBar style="auto" />
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8fafc',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#0f172a',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#475569',
-    marginTop: 4,
-  },
-});
