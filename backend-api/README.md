@@ -35,3 +35,6 @@ historique agrégé par tranche (24h = 15 min, 7j = 1 h, 30j = 4 h) pour les cou
 
 ## Architecture
 Controllers/DTOs → Services → Repositories (Interfaces + Implementations) → AppDbContext (EF Core) → SQL Server LocalDB
+
+## Pour les équipes Web et Mobile
+Voir [API.md](API.md) : routes, formats JSON, login JWT, Push FCM.
