@@ -8,7 +8,7 @@ public record LoginDto([Required, EmailAddress] string Email, [Required] string 
 public record AuthResponseDto(string Token, DateTime ExpiresAt, string UserId, string Email, string Role);
 
 // ---------- Users (Admin) ----------
-public record UserDto(string Id, string Email, string Role, bool HasFcmToken);
+public record UserDto(string Id, string Email, string UserName, string Role, bool HasFcmToken);
 public record CreateUserDto([Required, EmailAddress] string Email, [Required, MinLength(6)] string Password, [Required] string Role);
 public record UpdateRoleDto([Required] string Role);
 
@@ -35,7 +35,7 @@ public record SensorFeedDto(
 
 public record SensorReadingDto(int Id, int LocationId, double Temperature, double Humidity, double SourceLat, double SourceLon, DateTime RecordedAt);
 
-public record SensorFeedResultDto(SensorReadingDto Reading, string LocationName, IEnumerable<AlertDto> Alerts);
+public record SensorFeedResultDto(SensorReadingDto Reading, LocationDto Location, string LocationName, IEnumerable<AlertDto> Alerts);
 
 public record MetricStatsDto(double? Min, double? Max, double? Avg);
 
@@ -44,11 +44,25 @@ public record HistoryPointDto(DateTime Time, double Temperature, double Humidity
 
 /// <summary>History is downsampled: 24h = 15 min buckets, 7d = 1 h, 30d = 4 h.</summary>
 public record ReadingStatsDto(int LocationId, string LocationName, string Period, DateTime From, DateTime To, int Count,
-    int BucketMinutes, MetricStatsDto Temperature, MetricStatsDto Humidity, SensorReadingDto? Latest, IEnumerable<HistoryPointDto> History);
+    int BucketMinutes, MetricStatsDto Temperature, MetricStatsDto Humidity, SensorReadingDto? Latest, IEnumerable<HistoryPointDto> History,
+    IEnumerable<SensorReadingDto> Readings)
+{
+    // Flat fields used by the web and mobile dashboards (same values as Temperature / Humidity).
+    public double? TempAvg => Temperature.Avg;
+    public double? TempMin => Temperature.Min;
+    public double? TempMax => Temperature.Max;
+    public double? HumidityAvg => Humidity.Avg;
+    public double? HumidityMin => Humidity.Min;
+    public double? HumidityMax => Humidity.Max;
+}
 
 // ---------- Alerts ----------
 public record AlertDto(int Id, int LocationId, string LocationName, int SensorReadingId, string Metric,
     double Value, double Threshold, DateTime CreatedAt, bool IsRead);
 
 // ---------- Devices ----------
-public record RegisterFcmTokenDto([Required] string Token);
+/// <summary>Accepts either "token" or "fcmDeviceToken" (the mobile app sends the latter).</summary>
+public record RegisterFcmTokenDto(string? Token, string? FcmDeviceToken)
+{
+    public string? Value => !string.IsNullOrWhiteSpace(Token) ? Token : FcmDeviceToken;
+}

@@ -80,6 +80,17 @@ public class SensorReadingRepository : Repository<SensorReading>, ISensorReading
         }).ToList();
     }
 
+    public async Task<IReadOnlyList<SensorReading>> GetRecentByLocationAsync(int locationId, DateTime fromUtc, DateTime toUtc, int max)
+    {
+        var rows = await DbSet.AsNoTracking()
+            .Where(r => r.LocationId == locationId && r.RecordedAt >= fromUtc && r.RecordedAt <= toUtc)
+            .OrderByDescending(r => r.RecordedAt)
+            .Take(max)
+            .ToListAsync();
+        rows.Reverse();
+        return rows;
+    }
+
     public async Task<SensorReading?> GetLatestByLocationAsync(int locationId) =>
         await DbSet.Where(r => r.LocationId == locationId)
                    .OrderByDescending(r => r.RecordedAt)

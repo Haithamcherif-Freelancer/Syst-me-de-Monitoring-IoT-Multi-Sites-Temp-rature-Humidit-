@@ -7,8 +7,8 @@
  */
 
 export const API_PRESETS = {
-  ANDROID_EMULATOR: 'http://10.0.2.2:5000',
-  LOCAL_WIFI_EXAMPLE: 'http://192.168.1.100:5000',
+  ANDROID_EMULATOR: 'http://10.0.2.2:5055',
+  LOCAL_WIFI_EXAMPLE: 'http://192.168.1.100:5055',
   DEV_TUNNEL_EXAMPLE: 'https://example-5000.uks1.devtunnels.ms',
 };
 

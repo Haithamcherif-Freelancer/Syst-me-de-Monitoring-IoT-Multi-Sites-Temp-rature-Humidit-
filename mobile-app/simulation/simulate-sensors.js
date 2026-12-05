@@ -41,7 +41,11 @@ const loadScenarioPayloads = () =>
 const defaultHttpPost = async (url, payload) => {
   const response = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      // Must equal Sensor:ApiKey of the backend (appsettings.Development.json)
+      'X-Sensor-Key': process.env.SENSOR_KEY || 'sensor-dev-key-123',
+    },
     body: JSON.stringify(payload),
   });
   let body = null;
@@ -54,7 +58,7 @@ const defaultHttpPost = async (url, payload) => {
 };
 
 const runSimulation = async ({
-  apiUrl = process.env.API_URL || 'http://localhost:5000',
+  apiUrl = process.env.API_URL || 'http://localhost:5055',
   dryRun = false,
   httpPost = defaultHttpPost,
 } = {}) => {

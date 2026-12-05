@@ -84,7 +84,7 @@ export default function AlertsPage() {
                     {alert.locationName || `Site #${alert.locationId}`}
                   </td>
                   <td className="px-4 py-3.5">
-                    <Badge variant={alert.metric === 'Temperature' ? 'danger' : 'info'}>
+                    <Badge variant={String(alert.metric).startsWith('Temp') ? 'danger' : 'info'}>
                       {alert.metric}
                     </Badge>
                   </td>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "190435786021",
+    "project_id": "iotmonitoring-2c2db",
+    "storage_bucket": "iotmonitoring-2c2db.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:190435786021:android:495549e53d5e8edd38aecc",
+        "android_client_info": {
+          "package_name": "com.enetcom.iotmonitoring"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDe0V5cl5Hvx5vg199JqyxdZSstuA57QBU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

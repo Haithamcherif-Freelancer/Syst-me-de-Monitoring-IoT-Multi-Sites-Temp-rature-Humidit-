@@ -29,7 +29,7 @@ describe('fcmService & Android Firebase config', () => {
   });
 
   test('app.json has valid Android package and required Expo plugins', () => {
-    expect(appJson.expo.android.package).toBe('com.iotmonitoring.mobile');
+    expect(appJson.expo.android.package).toBe('com.enetcom.iotmonitoring') // must match google-services.json;
     expect(appJson.expo.plugins).toContain('expo-dev-client');
     expect(appJson.expo.plugins).toContain('expo-notifications');
   });

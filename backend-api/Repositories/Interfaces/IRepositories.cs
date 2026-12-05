@@ -46,6 +46,8 @@ public interface ISensorReadingRepository : IRepository<SensorReading>
 
     Task<IEnumerable<SensorReading>> GetByLocationAndPeriodAsync(int locationId, DateTime fromUtc, DateTime toUtc);
     Task<SensorReading?> GetLatestByLocationAsync(int locationId);
+    /// <summary>The most recent readings of the period (at most max), returned oldest first.</summary>
+    Task<IReadOnlyList<SensorReading>> GetRecentByLocationAsync(int locationId, DateTime fromUtc, DateTime toUtc, int max);
 }
 
 public interface IAlertRepository : IRepository<Alert>

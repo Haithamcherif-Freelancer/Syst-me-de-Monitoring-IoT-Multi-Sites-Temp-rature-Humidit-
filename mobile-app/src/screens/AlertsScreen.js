@@ -72,7 +72,7 @@ export default function AlertsScreen() {
           <RefreshControl refreshing={loading} onRefresh={refreshAlerts} />
         }
         renderItem={({ item }) => {
-          const unit = item.metric === 'Humidity' ? '%' : '°C';
+          const unit = String(item.metric).startsWith('Hum') ? '%' : '°C';
           return (
             <View
               testID={`alert-card-${item.id}`}

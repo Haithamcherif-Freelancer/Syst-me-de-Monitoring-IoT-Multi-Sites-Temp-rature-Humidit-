@@ -13,5 +13,5 @@ Ce dossier contient :
    node simulation/simulate-sensors.js --dry-run
 
    # Exécution réelle contre l'API ASP.NET Core locale
-   node simulation/simulate-sensors.js --url=http://localhost:5000
+   node simulation/simulate-sensors.js --url=http://localhost:5055
    ```

@@ -22,7 +22,10 @@ public class DevicesController : ControllerBase
         var user = await _userManager.GetUserAsync(User);
         if (user is null) return Unauthorized();
 
-        user.FcmDeviceToken = dto.Token;
+        if (string.IsNullOrWhiteSpace(dto.Value))
+            return BadRequest(new { message = "token (or fcmDeviceToken) is required." });
+
+        user.FcmDeviceToken = dto.Value.Trim();
         var result = await _userManager.UpdateAsync(user);
         return result.Succeeded ? Ok(new { message = "FCM token registered." }) : BadRequest(result.Errors);
     }

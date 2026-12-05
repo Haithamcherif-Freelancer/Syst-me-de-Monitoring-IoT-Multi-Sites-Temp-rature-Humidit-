@@ -132,7 +132,7 @@ export default function LoginScreen() {
               value={apiUrl}
               onChangeText={setApiUrl}
               autoCapitalize="none"
-              placeholder="http://10.0.2.2:5000"
+              placeholder="http://10.0.2.2:5055"
             />
             <View style={styles.switchRow}>
               <Text style={styles.switchLabel}>Mode Mock Data</Text>

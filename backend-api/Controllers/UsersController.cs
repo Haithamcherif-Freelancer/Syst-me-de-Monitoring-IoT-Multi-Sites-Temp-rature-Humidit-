@@ -84,7 +84,7 @@ public class UsersController : ControllerBase
         (await _userManager.GetUsersInRoleAsync(DataSeeder.AdminRole)).Count <= 1;
 
     private async Task<UserDto> ToDto(ApplicationUser u) =>
-        new(u.Id, u.Email ?? string.Empty,
+        new(u.Id, u.Email ?? string.Empty, u.UserName ?? u.Email ?? string.Empty,
             (await _userManager.GetRolesAsync(u)).FirstOrDefault() ?? string.Empty,
             !string.IsNullOrEmpty(u.FcmDeviceToken));
 }

@@ -65,7 +65,7 @@ public class ReadingService : IReadingService
             }
         }
 
-        return new SensorFeedResultDto(reading.ToDto(), location.Name, alerts.Select(a => a.ToDto(location.Name)));
+        return new SensorFeedResultDto(reading.ToDto(), location.ToDto(), location.Name, alerts.Select(a => a.ToDto(location.Name)));
     }
 
     public async Task<ReadingStatsDto?> GetStatsAsync(int locationId, string period)
@@ -82,14 +82,19 @@ public class ReadingService : IReadingService
         var agg = await _readings.GetAggregateAsync(locationId, from, to);
         var buckets = await _readings.GetHistoryBucketsAsync(locationId, from, to, bucketMinutes);
         var latest = await _readings.GetLatestByLocationAsync(locationId);
+        var recent = await _readings.GetRecentByLocationAsync(locationId, from, to, MaxRawReadings);
 
         return new ReadingStatsDto(
             location.Id, location.Name, period, from, to, agg.Count, bucketMinutes,
             new MetricStatsDto(agg.MinTemp, agg.MaxTemp, Round(agg.AvgTemp)),
             new MetricStatsDto(agg.MinHum, agg.MaxHum, Round(agg.AvgHum)),
             latest?.ToDto(),
-            buckets.Select(b => new HistoryPointDto(b.Time, b.Temperature, b.Humidity, b.Count)));
+            buckets.Select(b => new HistoryPointDto(b.Time, b.Temperature, b.Humidity, b.Count)),
+            recent.Select(r => r.ToDto()));
     }
+
+    /// <summary>Raw timestamped readings returned for history lists (most recent ones, oldest first).</summary>
+    public const int MaxRawReadings = 300;
 
     /// <summary>Keeps every chart at ~96-180 points whatever the period.</summary>
     public static int BucketMinutes(TimeSpan span) => span.TotalDays switch

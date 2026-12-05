@@ -3,7 +3,7 @@ import { ERRORS } from '../utils/constants';
 
 // ─── Instance Axios centralisée ───────────────────────────────────────────────
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5055',
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -20,7 +20,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // 401 du capteur (mauvaise clé X-Sensor-Key) ≠ session expirée : ne pas déconnecter
+    const isSensorFeed = error.config?.url?.includes('sensor-feed');
+    if (error.response?.status === 401 && !isSensorFeed) {
       // Nettoie la session et redirige vers /login
       localStorage.removeItem('token');
       localStorage.removeItem('user');

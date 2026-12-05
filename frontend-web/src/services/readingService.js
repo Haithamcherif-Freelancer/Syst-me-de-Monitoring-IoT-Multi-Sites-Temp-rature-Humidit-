@@ -127,6 +127,8 @@ export async function sendSensorFeed({ temperature, humidity, latitude, longitud
     humidity: Number(humidity),
     latitude: Number(latitude),
     longitude: Number(longitude),
+  }, {
+    headers: { 'X-Sensor-Key': import.meta.env.VITE_SENSOR_KEY || '' },
   });
   return data;
 }
